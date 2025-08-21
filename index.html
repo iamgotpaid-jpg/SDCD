@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Damage Claim Desk</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- html2canvas for screenshot functionality -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-8 space-y-8" id="main-content-area">
+        <!-- Main Title -->
+        <h1 class="text-3xl font-bold text-center text-gray-800">Smart Damage Claim Desk</h1>
+        
+        <!-- Welcome Message & Instructions -->
+        <div class="text-center text-gray-600">
+            <p>Welcome! Use this tool to efficiently resolve damage claims based on the official SOP and Terms & Conditions.</p>
+            <p class="mt-2 text-sm text-gray-500">Please fill out the form below to determine the appropriate compensation and action.</p>
+        </div>
+
+        <!-- Claim Details Form -->
+        <div class="grid md:grid-cols-2 gap-6 p-6 bg-gray-50 rounded-xl">
+            <!-- New: Email Field -->
+            <div class="col-span-2">
+                <label for="user-email" class="block text-sm font-medium text-gray-700">Email *</label>
+                <input type="email" id="user-email" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" placeholder="e.g., example@theporter.in">
+                <div class="flex items-center mt-2">
+                    <input id="record-email-checkbox" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                    <label for="record-email-checkbox" class="ml-2 block text-sm text-gray-900">
+                        Record example@theporter.in as the email to be included with my response
+                    </label>
+                </div>
+            </div>
+
+            <!-- New: Order ID (moved to top) -->
+            <div>
+                <label for="order-id" class="block text-sm font-medium text-gray-700">Order ID</label>
+                <input type="text" id="order-id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" placeholder="e.g., PNM12614053">
+            </div>
+
+            <!-- Order Type -->
+            <div>
+                <label for="order-type" class="block text-sm font-medium text-gray-700">Order Type</label>
+                <select id="order-type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                    <option value="">Select Order Type</option>
+                    <option value="intracity">Intracity</option>
+                    <option value="intercity">Intercity</option>
+                </select>
+            </div>
+
+            <!-- Packaging Type (Intracity only) -->
+            <div id="packaging-type-container" class="hidden">
+                <label for="packaging-type" class="block text-sm font-medium text-gray-700">Packaging Type (Intracity)</label>
+                <select id="packaging-type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                    <option value="">Select Packaging</option>
+                    <option value="single">Single Layer</option>
+                    <option value="multi">Multi-Layer</option>
+                </select>
+            </div>
+
+            <!-- Truck Load Type (Intercity only) -->
+            <div id="truck-load-container" class="hidden">
+                <label for="truck-load" class="block text-sm font-medium text-gray-700">Truck Load Type (Intercity)</label>
+                <select id="truck-load" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                    <option value="">Select Truck Load</option>
+                    <option value="ptl">Part Truck Load (PTL)</option>
+                    <option value="ftl">Full Truck Load (FTL)</option>
+                </select>
+            </div>
+
+            <!-- House Size -->
+            <div>
+                <label for="house-size" class="block text-sm font-medium text-gray-700">House Size</label>
+                <select id="house-size" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                    <option value="">Select House Size</option>
+                    <option value="1bhk-below">1BHK Big and Below</option>
+                    <option value="2bhk-above">2BHK Small and Above</option>
+                </select>
+            </div>
+
+            <!-- Item Invoice Value -->
+            <div>
+                <label for="invoice-value" class="block text-sm font-medium text-gray-700">Item Invoice Value (₹)</label>
+                <input type="number" id="invoice-value" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" placeholder="e.g., 25000">
+            </div>
+
+            <!-- Damage Classification -->
+            <div>
+                <label for="damage-type" class="block text-sm font-medium text-gray-700">Damage Classification</label>
+                <select id="damage-type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                    <option value="">Select Damage Type</option>
+                    <option value="minor">Minor Damage (20%)</option>
+                    <option value="major">Major Damage (60%)</option>
+                    <option value="extreme">Extreme Damage (100%)</option>
+                </select>
+            </div>
+
+            <!-- New: Damage Item Name (Dropdown) -->
+            <div>
+                <label for="damage-item-name" class="block text-sm font-medium text-gray-700">Damage Item Name</label>
+                <select id="damage-item-name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                    <option value="">Select Item</option>
+                    <!-- Options will be populated by JS -->
+                </select>
+            </div>
+            <!-- New: Other Damage Item Name (Text Box, hidden by default) -->
+            <div id="other-damage-item-name-container" class="hidden">
+                <label for="other-damage-item-name" class="block text-sm font-medium text-gray-700">Specify Other Item Name</label>
+                <input type="text" id="other-damage-item-name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" placeholder="e.g., Antique Vase">
+            </div>
+        </div>
+
+        <!-- Additional Conditions -->
+        <div class="bg-gray-50 p-6 rounded-xl">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Additional Conditions(*)compulsory</h3>
+            <div class="flex items-center">
+                <input id="has-invoice" name="has-invoice" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                <label for="has-invoice" class="ml-2 block text-sm text-gray-900">
+                    Customer has provided a valid purchase invoice
+                </label>
+            </div>
+            <div class="flex items-center mt-2">
+                <input id="is-repairable" name="is-status" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                <label for="is-repairable" class="ml-2 block text-sm text-gray-900">
+                    The item is repairable
+                </label>
+            </div>
+            <div class="flex items-center mt-2">
+                <input id="is-non-repairable" name="is-status" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                <label for="is-non-repairable" class="ml-2 block text-sm text-gray-900">
+                    The item is non-repairable
+                </label>
+            </div>
+            <div class="mt-4 hidden" id="repair-cost-container">
+                <label for="repair-cost" class="block text-sm font-medium text-gray-700">Repair Estimate (₹)</label>
+                <input type="number" id="repair-cost" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" placeholder="e.g., 3000">
+            </div>
+            <!-- New: Minimum Compensation (Text Box, hidden by default) -->
+            <div id="minimum-compensation-container" class="hidden mt-4">
+                <label for="minimum-compensation" class="block text-sm font-medium text-gray-700">Minimum Compensation (₹)</label>
+                <input type="number" id="minimum-compensation" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" placeholder="e.g., 1500">
+            </div>
+
+            <!-- New Checkboxes for enabling Calculate & Resolve button -->
+            <div class="flex items-center mt-4">
+                <input id="proof-submitted" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                <label for="proof-submitted" class="ml-2 block text-sm text-gray-900">
+                     Did the customer submit proof (photos/video) within 7 days of reporting? *
+                </label>
+            </div>
+            <div class="flex items-center mt-2">
+                <input id="vendor-checked-pre-existing" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                <label for="vendor-checked-pre-existing" class="ml-2 block text-sm text-gray-900">
+                     Did we contact the vendor regarding the evidence of pre-existing damage? *
+                </label>
+            </div>
+            <div class="flex items-center mt-2">
+                <input id="customer-approached-repair-first" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                <label for="customer-approached-repair-first" class="ml-2 block text-sm text-gray-900">
+                     Did we approach the customer to Repair-First? *
+                </label>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center">
+            <button id="calculate-btn" class="bg-indigo-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition-colors duration-300" disabled>
+                Calculate
+            </button>
+        </div>
+        
+        <!-- New Section: Repair & Compensation Bifurcations -->
+        <div class="bg-gray-50 p-6 rounded-xl border-t-2 border-gray-200" id="bifurcation-section">
+            <h3 class="text-xl font-bold text-center text-gray-800 mb-4">Repair & Compensation Bifurcations</h3>
+            <p class="text-sm text-center text-gray-600 mb-4">Add items below to calculate the compensation split between Porter and the Partner.</p>
+            
+            <div id="items-table" class="space-y-4">
+                <!-- Table Header -->
+                <div class="grid grid-cols-12 gap-4 text-sm font-medium text-gray-700 border-b pb-2">
+                    <div class="col-span-2">Type</div>
+                    <div class="col-span-3">Item</div> 
+                    <div class="col-span-2">Damage Classification</div> 
+                    <div class="col-span-2">Repair/Comp Cost (₹)</div>
+                    <div class="col-span-1">Porter</div>
+                    <div class="col-span-1">Partner</div>
+                    <div class="col-span-1"></div> <!-- Column for remove button -->
+                </div>
+            </div>
+
+            <button id="add-item-btn" class="mt-4 w-full bg-blue-500 text-white font-semibold py-2 px-4 rounded-full shadow-md hover:bg-blue-600 transition-colors duration-300">
+                + Add New Item
+            </button>
+
+            <!-- Summary Table and Resolve/Screenshot buttons -->
+            <div id="summary-and-resolution-container" class="mt-8 p-4 bg-gray-100 rounded-xl">
+                <h4 class="text-lg font-semibold text-gray-800 mb-2">Summary</h4>
+                <div class="space-y-2">
+                    <div class="flex justify-between">
+                        <span class="font-medium text-gray-700">Total Born By Partner:</span>
+                        <span id="total-partner-comp" class="font-bold text-gray-900">₹0</span>
+                    </div>
+                    <div class="flex justify-between border-t border-gray-300 pt-2 mt-2">
+                        <span class="font-medium text-gray-700">White Good Compensation:</span>
+                        <span id="total-white-comp" class="font-bold text-gray-900">₹0</span>
+                    </div>
+                    <div class="text-sm text-gray-600 pl-4 whitespace-pre-wrap" id="white-goods-list">N/A</div> <!-- Added whitespace-pre-wrap -->
+                    <div class="flex justify-between mt-2">
+                        <span class="font-medium text-gray-700">Non-White Good Compensation:</span>
+                        <span id="total-non-white-comp" class="font-bold text-gray-900">₹0</span>
+                    </div>
+                    <div class="text-sm text-gray-600 pl-4 whitespace-pre-wrap" id="non-white-goods-list">N/A</div> <!-- Added whitespace-pre-wrap -->
+                    
+                    <!-- Grand Total Compensation Amount removed from here -->
+                    <!-- <div class="flex justify-between border-t border-gray-300 pt-2 mt-2">
+                        <span class="text-lg font-bold text-gray-800">Grand Total Compensation Amount:</span>
+                        <span id="grand-total-comp" class="text-lg font-bold text-gray-800">₹0</span>
+                    </div> -->
+                    <div class="flex justify-between mt-4 space-x-4">
+                        <button id="save-screenshot-btn" class="flex-1 bg-green-500 text-white font-semibold py-2 px-4 rounded-full shadow-md hover:bg-green-600 transition-colors duration-300" disabled>
+                            Save Screenshot
+                        </button>
+                        <button id="resolve-btn" class="flex-1 bg-purple-600 text-white font-semibold py-2 px-4 rounded-full shadow-md hover:bg-purple-700 transition-colors duration-300" disabled>
+                            Resolve
+                        </button>
+                    </div>
+                </div>
+                <!-- Results Section (moved here) -->
+                <div id="results-container" class="hidden p-6 bg-green-50 border-2 border-green-300 rounded-xl space-y-4 mt-8">
+                    <h2 class="text-xl font-bold text-center text-green-800">Case Resolution</h2>
+                    <div class="text-center">
+                        <p id="claim-limit" class="text-sm font-medium text-green-700"></p>
+                        <p id="compensation-amount" class="text-2xl font-bold text-green-900 mt-2"></p>
+                    </div>
+                    <p id="final-action" class="text-lg text-center text-green-800"></p>
+                    <div id="repair-note" class="text-sm text-center text-green-700 hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Process Checklist -->
+        <div class="bg-white p-6 rounded-xl border-t-2 border-gray-200">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Standard Claim Process Checklist</h3>
+            <ul class="list-disc list-inside space-y-2 text-gray-600">
+                <li><strong class="text-gray-900">Initial Report:</strong> Was the damage reported within 7 days of shifting completion?</li>
+                <li><strong class="text-gray-900">Documentation:</strong> Did the customer submit proof (photos/video) within 7 days of reporting? (If not, send 12h/24h reminders).</li>
+                <li><strong class="text-gray-900">Pre-existing Damage:</strong> Does the vendor have photo proof of pre-existing damage? If not, it's assumed to be new damage.</li>
+                <li><strong class="text-gray-900">Repair-First Approach:</strong> If repairable, has Urban Company been booked, or has the customer provided a GST repair estimate from an authorized service center?</li>
+                <li><strong class="text-gray-900">Un-invoiced Items:</strong> If no invoice, of any item goods or a porter carton boxes? (Caps apply).</li>
+                <li><strong class="text-gray-900">Finalization:</strong> Once resolved, escalate the case to the city team with the summary, penalty, and photos.</li>
+                <li><strong class="text-gray-900">Missing Items:</strong> Did the vendor return the item within 48/72 hours? If not, proceed with refund as per invoice/cap.</li>
+            </ul>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="text-center text-gray-500 text-sm mt-8">
+            &copy; 2025 Created by Shahalam Khan | Business Executive | House Shifting | All rights reserved.
+        </footer>
+    </div>
+
+    <script>
+        // REPLACE THIS WITH YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL
+        const GOOGLE_APPS_SCRIPT_URL = 'YOUR_DEPLOYED_GOOGLE_APPS_SCRIPT_URL_HERE'; 
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const orderTypeSelect = document.getElementById('order-type');
+            const packagingTypeContainer = document.getElementById('packaging-type-container');
+            const truckLoadContainer = document.getElementById('truck-load-container');
+            const isRepairableCheckbox = document.getElementById('is-repairable');
+            const isNonRepairableCheckbox = document.getElementById('is-non-repairable');
+            const repairCostContainer = document.getElementById('repair-cost-container');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resultsContainer = document.getElementById('results-container');
+            const compensationAmountText = document.getElementById('compensation-amount');
+            const finalActionText = document.getElementById('final-action');
+            const claimLimitText = document.getElementById('claim-limit');
+            const repairCostInput = document.getElementById('repair-cost');
+            const repairNoteDiv = document.getElementById('repair-note');
+            const hasInvoiceCheckbox = document.getElementById('has-invoice');
+
+            // New checkboxes for enabling calculate button
+            const proofSubmittedCheckbox = document.getElementById('proof-submitted');
+            const vendorCheckedPreExistingCheckbox = document.getElementById('vendor-checked-pre-existing');
+            const customerApproachedRepairFirstCheckbox = document.getElementById('customer-approached-repair-first');
+
+            // New input fields
+            const userEmailInput = document.getElementById('user-email'); // New email input
+            const recordEmailCheckbox = document.getElementById('record-email-checkbox'); // New email checkbox
+            const orderIdInput = document.getElementById('order-id');
+            const damageItemNameSelect = document.getElementById('damage-item-name'); // Changed to select
+            const otherDamageItemNameContainer = document.getElementById('other-damage-item-name-container');
+            const otherDamageItemNameInput = document.getElementById('other-damage-item-name');
+            const minimumCompensationContainer = document.getElementById('minimum-compensation-container'); // New
+            const minimumCompensationInput = document.getElementById('minimum-compensation'); // New
+
+
+            // New elements for the bifurcation table
+            const addItemBtn = document.getElementById('add-item-btn');
+            const itemsTable = document.getElementById('items-table');
+            const totalPartnerCompSpan = document.getElementById('total-partner-comp');
+            const totalWhiteCompSpan = document.getElementById('total-white-comp');
+            const totalNonWhiteCompSpan = document.getElementById('total-non-white-comp');
+            const grandTotalCompSpan = document.getElementById('grand-total-comp'); // Keep this for internal calculation
+            const saveScreenshotBtn = document.getElementById('save-screenshot-btn'); // New button
+            const resolveBtn = document.getElementById('resolve-btn'); // New Resolve button
+            const summaryAndResolutionContainer = document.getElementById('summary-and-resolution-container'); // New target for screenshot
+            const whiteGoodsListDisplay = document.getElementById('white-goods-list'); // New element for list
+            const nonWhiteGoodsListDisplay = document.getElementById('non-white-goods-list'); // New element for list
+
+
+            // Data for the new section
+            const whiteGoods = ['TV', 'Fridge', 'Water Purifier', 'Geyser', 'Washing Machine', 'Microwave oven', 'Dishwasher', 'Split AC', 'Window AC'];
+            const nonWhiteGoods = ['Bed', 'Sofa', 'Almirah', 'Ceiling Fan', 'Bookshelf', 'Tables', 'Chairs', 'Others']; // 'Others' is now in non-white
+
+            const allDamageableItems = [...whiteGoods, ...nonWhiteGoods]; // Combined list for the dropdown
+            
+            // Populate Damage Item Name dropdown
+            let damageItemOptions = '<option value="">Select Item</option>';
+            whiteGoods.forEach(item => {
+                damageItemOptions += `<option value="${item}">${item}</option>`;
+            });
+            nonWhiteGoods.forEach(item => {
+                damageItemOptions += `<option value="${item}">${item}</option>`;
+            });
+            damageItemNameSelect.innerHTML = damageItemOptions;
+
+            // Show/hide other damage item name input based on selection
+            damageItemNameSelect.addEventListener('change', () => {
+                if (damageItemNameSelect.value === 'Others') {
+                    otherDamageItemNameContainer.classList.remove('hidden');
+                } else {
+                    otherDamageItemNameContainer.classList.add('hidden');
+                    otherDamageItemNameInput.value = ''; // Clear input if 'Others' is deselected
+                }
+            });
+
+
+            // Updated damageTypes array for descriptive text in bifurcation table
+            const damageTypes = [
+                { value: 'minor', text: 'Minor' },
+                { value: 'major', text: 'Major' },
+                { value: 'extreme', text: 'Extreme' },
+                { value: 'missing', text: 'Missing' }
+            ];
+
+            // Function to check if all new conditions are met
+            const checkAllConditions = () => {
+                // Calculate button depends on all compulsory checkboxes and email field
+                calculateBtn.disabled = !(proofSubmittedCheckbox.checked && vendorCheckedPreExistingCheckbox.checked && customerApproachedRepairFirstCheckbox.checked && userEmailInput.value.trim() !== '');
+                
+                // Resolve button depends on email checkbox being checked AND at least one item in the table
+                resolveBtn.disabled = !(recordEmailCheckbox.checked && items.length > 0);
+            };
+
+            // Event listeners for the new checkboxes and email input
+            proofSubmittedCheckbox.addEventListener('change', checkAllConditions);
+            vendorCheckedPreExistingCheckbox.addEventListener('change', checkAllConditions);
+            customerApproachedRepairFirstCheckbox.addEventListener('change', checkAllConditions);
+            userEmailInput.addEventListener('input', checkAllConditions); // Listen for input changes in email
+            recordEmailCheckbox.addEventListener('change', checkAllConditions); // Listen for changes in email record checkbox
+
+            // Initial check on load
+            checkAllConditions();
+
+            // Mutually exclusive checkbox logic
+            isRepairableCheckbox.addEventListener('change', () => {
+                if (isRepairableCheckbox.checked) {
+                    isNonRepairableCheckbox.checked = false;
+                    repairCostContainer.classList.remove('hidden');
+                    minimumCompensationContainer.classList.add('hidden'); // Hide min comp if repairable
+                } else {
+                    repairCostContainer.classList.add('hidden');
+                }
+            });
+
+            isNonRepairableCheckbox.addEventListener('change', () => {
+                if (isNonRepairableCheckbox.checked) {
+                    isRepairableCheckbox.checked = false;
+                    repairCostContainer.classList.add('hidden');
+                    // Show min comp only if non-repairable AND no purchase invoice
+                    if (!hasInvoiceCheckbox.checked) {
+                        minimumCompensationContainer.classList.remove('hidden');
+                    }
+                } else {
+                    minimumCompensationContainer.classList.add('hidden'); // Hide min comp if non-repairable is deselected
+                }
+            });
+
+            // Listener for hasInvoiceCheckbox to control minimumCompensation visibility
+            hasInvoiceCheckbox.addEventListener('change', () => {
+                if (isNonRepairableCheckbox.checked && !hasInvoiceCheckbox.checked) {
+                    minimumCompensationContainer.classList.remove('hidden');
+                } else {
+                    minimumCompensationContainer.classList.add('hidden');
+                    minimumCompensationInput.value = ''; // Clear value if hidden
+                }
+            });
+
+
+            // Show/hide packaging or truck load based on order type
+            orderTypeSelect.addEventListener('change', () => {
+                if (orderTypeSelect.value === 'intracity') {
+                    packagingTypeContainer.classList.remove('hidden');
+                    truckLoadContainer.classList.add('hidden');
+                } else if (orderTypeSelect.value === 'intercity') {
+                    packagingTypeContainer.classList.add('hidden');
+                    truckLoadContainer.classList.remove('hidden');
+                } else {
+                    packagingTypeContainer.classList.add('hidden');
+                    truckLoadContainer.classList.add('hidden');
+                }
+            });
+
+            calculateBtn.addEventListener('click', () => {
+                const orderType = orderTypeSelect.value;
+                const packagingType = document.getElementById('packaging-type').value;
+                const truckLoad = document.getElementById('truck-load').value;
+                const houseSize = document.getElementById('house-size').value;
+                const invoiceValue = parseFloat(document.getElementById('invoice-value').value);
+                const damageType = document.getElementById('damage-type').value;
+                const hasPurchaseInvoice = hasInvoiceCheckbox.checked;
+                const isRepairable = isRepairableCheckbox.checked;
+                const isNonRepairable = isNonRepairableCheckbox.checked;
+                const repairCost = parseFloat(repairCostInput.value);
+                const minimumCompensation = parseFloat(minimumCompensationInput.value); // Get minimum compensation
+
+
+                const orderId = orderIdInput.value; // Get Order ID
+                let damageItemName = damageItemNameSelect.value; // Get Damage Item Name from select
+
+                // If 'Others' is selected, use the text from the new input box
+                if (damageItemName === 'Others') {
+                    damageItemName = otherDamageItemNameInput.value;
+                }
+
+                // Validation
+                if (!orderType || !houseSize || !damageType || (orderType === 'intracity' && !packagingType) || (orderType === 'intercity' && !truckLoad) || !orderId || !damageItemName || userEmailInput.value.trim() === '') {
+                    showModal("Please fill out all required fields in the main form, including Email.");
+                    return;
+                }
+                
+                if (!isRepairable && !isNonRepairable) {
+                    showModal("Please select if the item is repairable or non-repairable.");
+                    return;
+                }
+
+                if (hasPurchaseInvoice && isNaN(invoiceValue)) {
+                    showModal("Please enter a valid item invoice value.");
+                    return;
+                }
+
+                if (isRepairable && !hasPurchaseInvoice && isNaN(repairCost)) {
+                    showModal("Please enter a valid repair cost as no purchase invoice was provided.");
+                    return;
+                }
+                // Validate minimum compensation if non-repairable and no purchase invoice
+                if (isNonRepairable && !hasPurchaseInvoice && isNaN(minimumCompensation)) {
+                    showModal("Please enter a valid minimum compensation amount for non-repairable item without invoice.");
+                    return;
+                }
+
+
+                const claimLimits = {
+                    intracity: {
+                        single: {
+                            '1bhk-below': 50000,
+                            '2bhk-above': 100000
+                        },
+                        multi: {
+                            '1bhk-below': 100000,
+                            '2bhk-above': 200000
+                        }
+                    },
+                    intercity: {
+                        ptl: {
+                            '1bhk-below': 200000,
+                            '2bhk-above': 400000
+                        },
+                        ftl: {
+                            '1bhk-below': 300000,
+                            '2bhk-above': 500000
+                        }
+                    }
+                };
+
+                const damagePercentages = {
+                    minor: 0.20,
+                    major: 0.60,
+                    extreme: 1.00,
+                    missing: 1.00 // Assuming 100% compensation for missing, subject to invoice/cap
+                };
+
+                let limit;
+                if (orderType === 'intracity') {
+                    limit = claimLimits.intracity[packagingType][houseSize];
+                } else {
+                    limit = claimLimits.intercity[truckLoad][houseSize];
+                }
+
+                let finalCompensation;
+                let finalActionMessage;
+                let repairNoteMessage = '';
+
+                if (damageType === 'missing') {
+                    if (hasPurchaseInvoice) {
+                        finalCompensation = invoiceValue * damagePercentages[damageType];
+                        finalActionMessage = "Item is missing. Compensation is based on 100% of the item's invoice value.";
+                    } else {
+                        finalCompensation = 5000; // Default cap if no invoice
+                        finalActionMessage = "Item is missing, and no purchase invoice was provided. Compensation is capped at ₹5,000.";
+                    }
+                } else if (isRepairable) {
+                    if (!hasPurchaseInvoice) {
+                        if (isNaN(repairCost)) {
+                            showModal("Please enter a valid repair cost as no purchase invoice was provided.");
+                            return;
+                        }
+                        // Case: Repairable, no purchase invoice, has repair invoice
+                        finalCompensation = repairCost;
+                        finalActionMessage = `A valid repair invoice has been provided. Compensation is based on the repair cost of ₹${repairCost.toLocaleString('en-IN')}.`;
+                    } else {
+                        // Case: Repairable, has purchase invoice
+                        const calculatedCompensation = invoiceValue * damagePercentages[damageType];
+                        if (isNaN(repairCost)) {
+                             showModal("Please enter a repair cost estimate for a repairable item.");
+                             return;
+                        }
+                        
+                        // New logic: If repair cost is higher than calculated, but within limit, use repair cost.
+                        if (repairCost > calculatedCompensation) {
+                            finalCompensation = repairCost;
+                            finalActionMessage = `The item is repairable. Repair cost of ₹${repairCost.toLocaleString('en-IN')} is prioritized.`;
+                            repairNoteMessage = `Note: As repair is prioritized, Porter will cover the difference between the calculated compensation (₹${calculatedCompensation.toLocaleString('en-IN')}) and the repair cost.`;
+                        } else {
+                            finalCompensation = repairCost; // If repair cost is less than or equal to calculated, compensate the repair cost.
+                            finalActionMessage = `The item is repairable. Compensation is based on the repair cost of ₹${repairCost.toLocaleString('en-IN')}.`;
+                            repairNoteMessage = ""; // No special note needed if repair cost is lower or equal
+                        }
+                    }
+                } else if (isNonRepairable) {
+                    if (hasPurchaseInvoice) {
+                        // Case: Non-repairable, has purchase invoice
+                        finalCompensation = invoiceValue * damagePercentages[damageType];
+                        finalActionMessage = "The item is non-repairable. Compensation is based on the damage classification percentage of the invoice value.";
+                    } else {
+                        // Case: Non-repairable, no purchase invoice: use minimumCompensation or default to 5000
+                        finalCompensation = minimumCompensation || 5000; 
+                        finalActionMessage = `The item is non-repairable, and no purchase invoice was provided. Compensation is set to ₹${finalCompensation.toLocaleString('en-IN')}.`;
+                    }
+                }
+
+                // --- Auto-populate Bifurcation Table ---
+                let itemCategoryForBifurcation = '';
+                let itemNameToDisplayInTable = damageItemNameSelect.value; // Start with selected value
+
+                if (damageItemNameSelect.value === 'Others') {
+                    // If 'Others' was selected, the category is non-white, and the name is from the text input
+                    itemCategoryForBifurcation = 'non-white';
+                    itemNameToDisplayInTable = otherDamageItemNameInput.value; // Use the typed name
+                } else if (whiteGoods.includes(itemNameToDisplayInTable)) { // Check against itemNameToDisplayInTable
+                    itemCategoryForBifurcation = 'white';
+                } else if (nonWhiteGoods.includes(itemNameToDisplayInTable)) { // Check against itemNameToDisplayInTable
+                    itemCategoryForBifurcation = 'non-white';
+                } else {
+                    // Fallback if somehow a non-matched item is selected (shouldn't happen with dropdown)
+                    itemCategoryForBifurcation = 'non-white';
+                    itemNameToDisplayInTable = 'Others'; // Default to 'Others' if no specific match
+                }
+
+                const newItemForBifurcation = {
+                    id: Date.now(),
+                    type: itemCategoryForBifurcation,
+                    name: itemNameToDisplayInTable, // This is the name that will be used in the table's dropdown
+                    originalName: damageItemName, // Store original name from main form for reference if needed
+                    damage: damageTypes.find(d => d.value === damageType)?.text || damageType, // Use descriptive text for damage
+                    cost: finalCompensation, // Use finalCompensation from main form
+                    porterCost: 0 // Initialize Porter's cost to 0
+                };
+
+                items.push(newItemForBifurcation);
+                createItemRow(newItemForBifurcation); 
+                updateSummary();
+
+                // Clear main form fields after adding to bifurcation
+                document.getElementById('invoice-value').value = '';
+                document.getElementById('damage-type').value = '';
+                document.getElementById('has-invoice').checked = false;
+                document.getElementById('is-repairable').checked = false;
+                document.getElementById('is-non-repairable').checked = false;
+                document.getElementById('repair-cost').value = '';
+                repairCostContainer.classList.add('hidden');
+                damageItemNameSelect.value = '';
+                otherDamageItemNameInput.value = '';
+                otherDamageItemNameContainer.classList.add('hidden');
+                minimumCompensationInput.value = ''; // Clear minimum compensation
+                minimumCompensationContainer.classList.add('hidden'); // Hide minimum compensation
+                resultsContainer.classList.add('hidden'); // Hide results after calculation for single item
+            });
+
+            // Resolve Button Logic
+            resolveBtn.addEventListener('click', () => {
+                const orderType = orderTypeSelect.value;
+                const packagingType = document.getElementById('packaging-type').value;
+                const truckLoad = document.getElementById('truck-load').value;
+                const houseSize = document.getElementById('house-size').value;
+
+                // Re-validate order type, house size, etc. for overall limit calculation
+                if (!orderType || !houseSize || (orderType === 'intracity' && !packagingType) || (orderType === 'intercity' && !truckLoad)) {
+                    showModal("Please select Order Type, Packaging/Truck Load, and House Size in the main form to determine the overall claim limit.");
+                    return;
+                }
+
+                const claimLimits = {
+                    intracity: {
+                        single: {
+                            '1bhk-below': 50000,
+                            '2bhk-above': 100000
+                        },
+                        multi: {
+                            '1bhk-below': 100000,
+                            '2bhk-above': 200000
+                        }
+                    },
+                    intercity: {
+                        ptl: {
+                            '1bhk-below': 200000,
+                            '2bhk-above': 400000
+                        },
+                        ftl: {
+                            '1bhk-below': 300000,
+                            '2bhk-above': 500000
+                        }
+                    }
+                };
+
+                let overallClaimLimit;
+                if (orderType === 'intracity') {
+                    overallClaimLimit = claimLimits.intracity[packagingType][houseSize];
+                } else {
+                    overallClaimLimit = claimLimits.intercity[truckLoad][houseSize];
+                }
+
+                // Calculate currentGrandTotal directly from the items array
+                let currentGrandTotal = 0;
+                items.forEach(item => {
+                    const cost = parseFloat(item.cost);
+                    if (!isNaN(cost)) {
+                        currentGrandTotal += cost;
+                    }
+                });
+                
+                let finalOverallCompensation = Math.min(currentGrandTotal, overallClaimLimit);
+                let finalOverallActionMessage = `The total compensation for all items is ₹${currentGrandTotal.toLocaleString('en-IN')}.`;
+
+                if (currentGrandTotal > overallClaimLimit) {
+                    finalOverallActionMessage += ` However, the total compensation is capped at the overall claim limit of ₹${overallClaimLimit.toLocaleString('en-IN')}.`;
+                } else {
+                    finalOverallActionMessage += ` This amount is within the overall claim limit of ₹${overallClaimLimit.toLocaleString('en-IN')}.`;
+                }
+
+                claimLimitText.textContent = `Claim Limit for this order: ₹${overallClaimLimit.toLocaleString('en-IN')}`;
+                compensationAmountText.textContent = `Final Compensation: ₹${finalOverallCompensation.toLocaleString('en-IN')}`;
+                finalActionText.textContent = finalOverallActionMessage;
+                repairNoteDiv.classList.add('hidden'); // Ensure repair note is hidden for overall resolution
+
+                resultsContainer.classList.remove('hidden'); // Show the results section
+                saveScreenshotBtn.disabled = false; // Enable Save Screenshot button after Resolve is clicked
+            });
+
+
+            // New Section Logic: Bifurcation Table
+            let items = [];
+
+            const updateSummary = () => {
+                let totalPartner = 0;
+                let whiteTotal = 0;
+                let nonWhiteTotal = 0;
+                let grandTotal = 0; // This will be used for the overall calculation in Resolve button
+                let currentWhiteGoodsList = [];
+                let currentNonWhiteGoodsList = [];
+
+                items.forEach(item => {
+                    const cost = parseFloat(item.cost);
+                    const porterShare = parseFloat(item.porterCost) || 0; // Get Porter's manually entered share
+                    if (!isNaN(cost)) {
+                        const partnerShare = cost - porterShare; // Partner's share is total cost minus Porter's
+                        
+                        totalPartner += partnerShare;
+                        grandTotal += cost; // Grand total is still sum of all costs
+
+                        if (item.type === 'white') {
+                            whiteTotal += cost;
+                            currentWhiteGoodsList.push(`${item.name} (₹${item.cost.toLocaleString('en-IN')})`); // Include price
+                        } else if (item.type === 'non-white') {
+                            nonWhiteTotal += cost;
+                            currentNonWhiteGoodsList.push(`${item.name} (₹${item.cost.toLocaleString('en-IN')})`); // Include price
+                        }
+                    }
+                });
+
+                totalPartnerCompSpan.textContent = `₹${totalPartner.toLocaleString('en-IN')}`;
+                totalWhiteCompSpan.textContent = `₹${whiteTotal.toLocaleString('en-IN')}`;
+                whiteGoodsListDisplay.innerHTML = currentWhiteGoodsList.length > 0 ? currentWhiteGoodsList.join('<br>') : 'N/A'; // Use <br> for line breaks
+                totalNonWhiteCompSpan.textContent = `₹${nonWhiteTotal.toLocaleString('en-IN')}`;
+                nonWhiteGoodsListDisplay.innerHTML = currentNonWhiteGoodsList.length > 0 ? currentNonWhiteGoodsList.join('<br>') : 'N/A'; // Use <br> for line breaks
+                // Removed grandTotalCompSpan.textContent update from here
+                // grandTotalCompSpan.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+                checkAllConditions(); // Re-evaluate resolve button state after summary update (items.length might change)
+            };
+            
+            const createItemRow = (item) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'grid grid-cols-12 gap-4 items-center text-sm mb-2';
+                rowDiv.dataset.id = item.id;
+                
+                const typeSelect = document.createElement('select');
+                typeSelect.className = 'col-span-2 rounded-md border-gray-300 p-1 w-full';
+                typeSelect.innerHTML = `<option value="">Select Type</option><option value="white">White</option><option value="non-white">Non-White</option>`;
+                typeSelect.value = item.type;
+                typeSelect.addEventListener('change', (e) => {
+                    item.type = e.target.value;
+                    const itemSelect = rowDiv.querySelector('.item-select');
+                    let options = '';
+                    if (item.type === 'white') {
+                        options = whiteGoods.map(g => `<option value="${g}">${g}</option>`).join('');
+                    } else if (item.type === 'non-white') {
+                        options = nonWhiteGoods.map(g => `<option value="${g}">${g}</option>`).join('');
+                    }
+                    itemSelect.innerHTML = `<option value="">Select Item</option>${options}`;
+                    updateSummary();
+                });
+
+                const itemSelect = document.createElement('select');
+                itemSelect.className = 'col-span-3 rounded-md border-gray-300 p-1 item-select w-full'; 
+                
+                let itemOptionsHtml = '<option value="">Select Item</option>';
+                if (item.type === 'white') {
+                    itemOptionsHtml += whiteGoods.map(g => `<option value="${g}">${g}</option>`).join('');
+                } else if (item.type === 'non-white') {
+                    itemOptionsHtml += nonWhiteGoods.map(g => `<option value="${g}">${g}</option>`).join('');
+                }
+                
+                const isCustomItem = (item.type === 'white' && !whiteGoods.includes(item.name)) ||
+                                     (item.type === 'non-white' && !nonWhiteGoods.includes(item.name));
+                                     
+                if (isCustomItem && item.name !== 'Others' && item.name !== '') { 
+                    itemOptionsHtml += `<option value="${item.name}">${item.name}</option>`;
+                }
+
+                itemSelect.innerHTML = itemOptionsHtml;
+                itemSelect.value = item.name; 
+
+                itemSelect.addEventListener('change', (e) => {
+                    item.name = e.target.value;
+                });
+
+
+                const damageTypeSelect = document.createElement('select');
+                damageTypeSelect.className = 'col-span-2 rounded-md border-gray-300 p-1 w-full'; 
+                damageTypeSelect.innerHTML = damageTypes.map(d => `<option value="${d.value}">${d.text}</option>`).join('');
+                damageTypeSelect.value = damageTypes.find(d => d.text === item.damage)?.value || ''; 
+                damageTypeSelect.addEventListener('change', (e) => {
+                    item.damage = damageTypes.find(d => d.value === e.target.value)?.text || e.target.value; 
+                });
+
+                const costInput = document.createElement('input');
+                costInput.type = 'number';
+                costInput.className = 'col-span-2 rounded-md border-gray-300 p-1 w-full'; 
+                costInput.value = item.cost;
+                costInput.addEventListener('input', (e) => {
+                    item.cost = parseFloat(e.target.value) || 0; // Ensure it's a number
+                    const currentPorterCost = parseFloat(porterInput.value) || 0;
+                    rowDiv.querySelector('.partner-comp').textContent = `₹${(item.cost - currentPorterCost).toLocaleString('en-IN')}`;
+                    updateSummary();
+                });
+
+                const porterInput = document.createElement('input'); // Changed to input
+                porterInput.type = 'number';
+                porterInput.className = 'col-span-1 rounded-md border-gray-300 p-1 w-full';
+                porterInput.value = item.porterCost; // Set initial value
+                porterInput.addEventListener('input', (e) => {
+                    item.porterCost = parseFloat(e.target.value) || 0; // Update item's porterCost
+                    const currentCost = parseFloat(costInput.value) || 0;
+                    rowDiv.querySelector('.partner-comp').textContent = `₹${(currentCost - item.porterCost).toLocaleString('en-IN')}`;
+                    updateSummary();
+                });
+                
+                const partnerSpan = document.createElement('span');
+                partnerSpan.className = 'col-span-1 partner-comp';
+                partnerSpan.textContent = `₹${(item.cost - item.porterCost).toLocaleString('en-IN')}`; // Initial calculation for partner
+
+
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'col-span-1 text-red-500 hover:text-red-700';
+                removeBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mx-auto" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>';
+                removeBtn.addEventListener('click', () => {
+                    items = items.filter(i => i.id !== item.id);
+                    itemsTable.removeChild(rowDiv);
+                    updateSummary();
+                });
+
+                rowDiv.appendChild(typeSelect);
+                rowDiv.appendChild(itemSelect);
+                rowDiv.appendChild(damageTypeSelect);
+                rowDiv.appendChild(costInput);
+                rowDiv.appendChild(porterInput); // Append the new input field
+                rowDiv.appendChild(partnerSpan);
+                rowDiv.appendChild(removeBtn);
+
+                itemsTable.appendChild(rowDiv);
+            };
+
+            addItemBtn.addEventListener('click', () => {
+                const newItem = {
+                    id: Date.now(),
+                    type: '',
+                    name: '',
+                    damage: 'Minor', // Default to descriptive text
+                    cost: 0,
+                    porterCost: 0 // Initialize porterCost for new items
+                };
+                items.push(newItem);
+                createItemRow(newItem);
+                checkAllConditions(); // Re-evaluate resolve button state after adding an item
+            });
+
+            // Function to create and show a simple modal for alerts
+            function showModal(message) {
+                const modalDiv = document.createElement('div');
+                modalDiv.className = 'fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4';
+                modalDiv.innerHTML = `
+                    <div class="bg-white rounded-lg p-6 shadow-xl max-w-sm mx-auto">
+                        <p class="text-center text-gray-800 font-semibold">${message}</p>
+                        <div class="mt-4 text-center">
+                            <button id="close-modal-btn" class="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full hover:bg-indigo-700">OK</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modalDiv);
+                document.getElementById('close-modal-btn').addEventListener('click', () => {
+                    document.body.removeChild(modalDiv);
+                });
+            }
+
+            // Screenshot functionality
+            saveScreenshotBtn.addEventListener('click', () => {
+                const elementToCapture = summaryAndResolutionContainer; // Target the new combined container
+                if (elementToCapture) {
+                    // Add a small timeout to ensure all elements are fully rendered
+                    setTimeout(() => {
+                        html2canvas(elementToCapture, {
+                            scale: 2, // Capture at a higher resolution for better quality
+                            useCORS: true // Important for handling images/fonts loaded from other domains
+                        }).then(canvas => {
+                            const link = document.createElement('a');
+                            link.download = 'SmartDamageClaimsDesk_Summary_Resolution.png'; // Specific filename
+                            link.href = canvas.toDataURL('image/png');
+                            link.click();
+                        }).catch(error => {
+                            console.error('Error capturing screenshot:', error);
+                            showModal('Failed to capture screenshot. Please try again.');
+                        });
+                    }, 100); // 100ms delay
+                } else {
+                    showModal('Summary and Resolution container not found for screenshot.');
+                }
+            });
+
+            // Order ID change listener to reset the page
+            orderIdInput.addEventListener('change', () => {
+                // Reset main form fields
+                userEmailInput.value = ''; // Clear email field
+                recordEmailCheckbox.checked = false; // Uncheck record email
+                orderTypeSelect.value = '';
+                packagingTypeContainer.classList.add('hidden');
+                document.getElementById('packaging-type').value = '';
+                truckLoadContainer.classList.add('hidden');
+                document.getElementById('truck-load').value = '';
+                document.getElementById('house-size').value = '';
+                document.getElementById('invoice-value').value = '';
+                document.getElementById('damage-type').value = '';
+                document.getElementById('has-invoice').checked = false;
+                document.getElementById('is-repairable').checked = false;
+                document.getElementById('is-non-repairable').checked = false;
+                document.getElementById('repair-cost').value = '';
+                repairCostContainer.classList.add('hidden');
+                document.getElementById('minimum-compensation').value = '';
+                minimumCompensationContainer.classList.add('hidden');
+                damageItemNameSelect.value = '';
+                otherDamageItemNameInput.value = '';
+                otherDamageItemNameContainer.classList.add('hidden');
+
+                // Reset compulsory checkboxes
+                proofSubmittedCheckbox.checked = false;
+                vendorCheckedPreExistingCheckbox.checked = false;
+                customerApproachedRepairFirstCheckbox.checked = false;
+                checkAllConditions(); // Re-evaluate calculate button state
+
+                // Clear bifurcation table items
+                items = []; // Clear the items array
+                itemsTable.innerHTML = ''; // Clear the table display
+
+                // Reset summary totals
+                updateSummary();
+
+                // Hide results section
+                resultsContainer.classList.add('hidden');
+
+                // Disable Resolve and Save Screenshot buttons
+                resolveBtn.disabled = true;
+                saveScreenshotBtn.disabled = true;
+            });
+        });
+    </script>
+</body>
+</html>
